@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Countdown - YASHU</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#fff1f5,#eef5ff);
+  color:#303044;
+  min-height:100vh;
+  text-align:center;
+  padding:35px 16px;
+}
+.container{max-width:850px;margin:auto}
+h1{color:#8b4b83;font-size:clamp(30px,5vw,48px)}
+.subtitle{color:#777;margin-bottom:30px}
+.card{
+  background:white;
+  border-radius:22px;
+  padding:25px;
+  margin:18px auto;
+  box-shadow:0 8px 28px #8b4b8318;
+}
+.countdown{
+  display:flex;justify-content:center;
+  gap:12px;flex-wrap:wrap;margin-top:20px
+}
+.unit{
+  background:#fff0f6;border-radius:14px;
+  padding:15px;min-width:75px
+}
+.unit strong{display:block;font-size:26px;color:#a64b83}
+.unit span{font-size:12px;color:#777}
+footer{margin-top:35px;color:#888;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎂 Birthday Countdown</h1>
+  <p class="subtitle">✨ Special moments deserve a countdown ✨</p>
+
+  <div class="card">
+    <h2>🎉 Welcome to YASHU Birthday World</h2>
+    <p>Every birthday is a beautiful new beginning.</p>
+    <div id="countdown" class="countdown">
+      Loading countdown...
+    </div>
+  </div>
+
+  <footer>Made with ❤️ by YASHU</footer>
+</div>
+
+<script>
+const birthday = "2002-11-07T00:00:00";
+
+function updateCountdown(){
+  const now = new Date();
+  let target = new Date(birthday);
+  target.setFullYear(now.getFullYear());
+
+  if(target <= now) target.setFullYear(now.getFullYear()+1);
+
+  let diff = target-now;
+  const days = Math.floor(diff/86400000);
+  const hours = Math.floor(diff/3600000)%24;
+  const minutes = Math.floor(diff/60000)%60;
+  const seconds = Math.floor(diff/1000)%60;
+
+  document.getElementById("countdown").innerHTML = `
+    <div class="unit"><strong>${days}</strong><span>Days</span></div>
+    <div class="unit"><strong>${hours}</strong><span>Hours</span></div>
+    <div class="unit"><strong>${minutes}</strong><span>Minutes</span></div>
+    <div class="unit"><strong>${seconds}</strong><span>Seconds</span></div>
+  `;
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+</script>
+</body>
+</html>
