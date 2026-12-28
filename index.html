@@ -1,84 +1,256 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="gu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Birthday Countdown - YASHU</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#fff1f5,#eef5ff);
-  color:#303044;
-  min-height:100vh;
-  text-align:center;
-  padding:35px 16px;
-}
-.container{max-width:850px;margin:auto}
-h1{color:#8b4b83;font-size:clamp(30px,5vw,48px)}
-.subtitle{color:#777;margin-bottom:30px}
-.card{
-  background:white;
-  border-radius:22px;
-  padding:25px;
-  margin:18px auto;
-  box-shadow:0 8px 28px #8b4b8318;
-}
-.countdown{
-  display:flex;justify-content:center;
-  gap:12px;flex-wrap:wrap;margin-top:20px
-}
-.unit{
-  background:#fff0f6;border-radius:14px;
-  padding:15px;min-width:75px
-}
-.unit strong{display:block;font-size:26px;color:#a64b83}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#fff1f5,#eef4ff);color:#303044;min-height:100vh;padding:28px 16px}
+.container{max-width:900px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+h1{color:#8b4b83;font-size:clamp(30px,5vw,44px);margin-bottom:8px}
+.subtitle{color:#777}
+.card{background:white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 8px 28px #8b4b8318}
+.hero{text-align:center}
+.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.unit{background:#fff0f6;border-radius:14px;padding:14px;min-width:75px}
+.unit strong{display:block;color:#a34f83;font-size:25px}
 .unit span{font-size:12px;color:#777}
-footer{margin-top:35px;color:#888;font-size:13px}
+.member{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #eee;padding:16px 0}
+.member:last-child{border:0}
+.member h3{margin:0 0 6px}
+.small{font-size:13px;color:#777}
+button{border:0;border-radius:9px;padding:11px 16px;background:#a34f83;color:white;cursor:pointer;font-weight:bold}
+button.secondary{background:#667085}
+button.danger{background:#d9485f}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 14px;font-size:15px}
+label{font-size:14px;font-weight:bold}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap}
+.hidden{display:none}
+.status{font-size:14px;color:#a34f83;margin-top:10px}
+footer{text-align:center;color:#888;font-size:13px;margin:30px}
+@media(max-width:550px){.member{align-items:flex-start;flex-direction:column}.card{padding:18px}}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🎂 Birthday Countdown</h1>
-  <p class="subtitle">✨ Special moments deserve a countdown ✨</p>
+<header>
+<h1>🎂 Birthday Countdown</h1>
+<div class="subtitle">✨ Special moments deserve a countdown ✨</div>
+</header>
 
-  <div class="card">
-    <h2>🎉 Welcome to YASHU Birthday World</h2>
-    <p>Every birthday is a beautiful new beginning.</p>
-    <div id="countdown" class="countdown">
-      Loading countdown...
-    </div>
-  </div>
+<section class="card hero">
+<h2>🎉 Welcome to YASHU Birthday World</h2>
+<p>Every birthday is a beautiful new beginning.</p>
+<div id="nextCountdown" class="countdown">
+<div class="unit"><strong>--</strong><span>Days</span></div>
+</div>
+<p id="nextName" class="small">Birthday moments are waiting!</p>
+</section>
 
-  <footer>Made with ❤️ by YASHU</footer>
+<section class="card">
+<h2>🎈 All Birthdays</h2>
+<div id="members">Loading birthdays...</div>
+<p id="message" class="status"></p>
+</section>
+
+<section class="card">
+<div id="loginArea">
+<h2>🔐 Admin Login</h2>
+<label>Email</label>
+<input id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Admin password">
+<button onclick="login()">Login</button>
+<p class="small">Only the administrator can manage birthdays.</p>
+</div>
+
+<div id="adminArea" class="hidden">
+<h2>⚙️ Admin Dashboard</h2>
+<p id="adminEmail" class="small"></p>
+<label>Member Name</label>
+<input id="memberName" placeholder="Enter name">
+<label>Birthday</label>
+<input id="birthDate" type="date">
+<button onclick="saveMember()" id="saveButton">Add Birthday</button>
+<button class="secondary" onclick="clearForm()">Clear</button>
+<button class="danger" onclick="logout()">Logout</button>
+<p id="adminMessage" class="status"></p>
+</div>
+</section>
+
+<footer>Made with ❤️ by YASHU</footer>
 </div>
 
 <script>
-const birthday = "2002-11-07T00:00:00";
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
-function updateCountdown(){
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let editingId = null;
+let members = [];
+
+function say(text, target="message"){
+  document.getElementById(target).textContent = text;
+}
+
+function nextBirthday(dateText){
+  const [y,m,d] = dateText.split("-").map(Number);
   const now = new Date();
-  let target = new Date(birthday);
-  target.setFullYear(now.getFullYear());
+  let next = new Date(now.getFullYear(),m-1,d,0,0,0);
+  if(next < now) next = new Date(now.getFullYear()+1,m-1,d,0,0,0);
+  return next;
+}
 
-  if(target <= now) target.setFullYear(now.getFullYear()+1);
+function ageOf(dateText){
+  const [y,m,d] = dateText.split("-").map(Number);
+  const now = new Date();
+  let age = now.getFullYear()-y;
+  if(new Date(now.getFullYear(),m-1,d) > now) age--;
+  return age;
+}
 
-  let diff = target-now;
+function countdownHTML(target){
+  const diff = Math.max(0,target-new Date());
   const days = Math.floor(diff/86400000);
   const hours = Math.floor(diff/3600000)%24;
   const minutes = Math.floor(diff/60000)%60;
   const seconds = Math.floor(diff/1000)%60;
-
-  document.getElementById("countdown").innerHTML = `
-    <div class="unit"><strong>${days}</strong><span>Days</span></div>
-    <div class="unit"><strong>${hours}</strong><span>Hours</span></div>
-    <div class="unit"><strong>${minutes}</strong><span>Minutes</span></div>
-    <div class="unit"><strong>${seconds}</strong><span>Seconds</span></div>
-  `;
+  return `<div class="unit"><strong>${days}</strong><span>Days</span></div>
+  <div class="unit"><strong>${hours}</strong><span>Hours</span></div>
+  <div class="unit"><strong>${minutes}</strong><span>Minutes</span></div>
+  <div class="unit"><strong>${seconds}</strong><span>Seconds</span></div>`;
 }
-updateCountdown();
+
+function render(){
+  const area = document.getElementById("members");
+  if(!members.length){
+    area.textContent = "No birthdays added yet.";
+    document.getElementById("nextCountdown").innerHTML = "";
+    document.getElementById("nextName").textContent = "Add the first birthday from Admin Login.";
+    return;
+  }
+
+  const sorted = [...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
+  const next = sorted[0];
+  document.getElementById("nextName").textContent = "🎉 Next birthday: "+next.name;
+  updateCountdown();
+
+  area.innerHTML = sorted.map(member=>{
+    const date = nextBirthday(member.birth_date);
+    const dateLabel = date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+    return `<div class="member">
+      <div><h3>🎂 ${escapeHTML(member.name)}</h3>
+      <div class="small">${dateLabel} · Age ${ageOf(member.birth_date)}</div></div>
+      <div class="admin-actions admin-only hidden">
+        <button class="secondary" onclick="editMember('${member.id}')">Edit</button>
+        <button class="danger" onclick="deleteMember('${member.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+  showAdminButtons();
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function updateCountdown(){
+  if(!members.length)return;
+  const sorted = [...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
+  document.getElementById("nextCountdown").innerHTML = countdownHTML(nextBirthday(sorted[0].birth_date));
+}
+
+async function loadMembers(){
+  const {data,error} = await db.from("birthday_members").select("*");
+  if(error){say("Could not load birthdays. Check database permissions.");return;}
+  members = data || [];
+  render();
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error){say("Login failed: "+error.message,"message");return;}
+  await checkSession();
+}
+
+async function checkSession(){
+  const {data} = await db.auth.getSession();
+  const user = data.session?.user;
+  const isAdmin = user && user.email?.toLowerCase() === "yashudholetar@gmail.com";
+  document.getElementById("loginArea").classList.toggle("hidden",!!isAdmin);
+  document.getElementById("adminArea").classList.toggle("hidden",!isAdmin);
+  document.getElementById("adminEmail").textContent = isAdmin ? "Logged in as "+user.email : "";
+  showAdminButtons();
+}
+
+function showAdminButtons(){
+  db.auth.getSession().then(({data})=>{
+    const isAdmin = data.session?.user?.email?.toLowerCase()==="yashudholetar@gmail.com";
+    document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin));
+  });
+}
+
+async function logout(){
+  await db.auth.signOut();
+  clearForm();
+  await checkSession();
+}
+
+async function saveMember(){
+  const name = document.getElementById("memberName").value.trim();
+  const birth_date = document.getElementById("birthDate").value;
+  if(!name || !birth_date){say("Please enter name and birthday.","adminMessage");return;}
+
+  let result;
+  if(editingId){
+    result = await db.from("birthday_members").update({name,birth_date}).eq("id",editingId);
+  }else{
+    result = await db.from("birthday_members").insert({name,birth_date});
+  }
+  if(result.error){say("Save failed: "+result.error.message,"adminMessage");return;}
+  say("Birthday saved successfully!","adminMessage");
+  clearForm();
+  await loadMembers();
+}
+
+function editMember(id){
+  const member = members.find(x=>x.id===id);
+  if(!member)return;
+  editingId = id;
+  document.getElementById("memberName").value = member.name;
+  document.getElementById("birthDate").value = member.birth_date;
+  document.getElementById("saveButton").textContent = "Update Birthday";
+  document.getElementById("adminMessage").textContent = "Editing "+member.name;
+  document.getElementById("adminArea").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteMember(id){
+  const member = members.find(x=>x.id===id);
+  if(!member || !confirm("Delete birthday for "+member.name+"?"))return;
+  const {error} = await db.from("birthday_members").delete().eq("id",id);
+  if(error){say("Delete failed: "+error.message,"adminMessage");return;}
+  say("Birthday deleted.","adminMessage");
+  await loadMembers();
+}
+
+function clearForm(){
+  editingId = null;
+  document.getElementById("memberName").value = "";
+  document.getElementById("birthDate").value = "";
+  document.getElementById("saveButton").textContent = "Add Birthday";
+}
+
+db.auth.onAuthStateChange(()=>checkSession());
+loadMembers();
+checkSession();
 setInterval(updateCountdown,1000);
 </script>
 </body>
 </html>
+
