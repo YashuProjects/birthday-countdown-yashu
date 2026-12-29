@@ -115,7 +115,7 @@ const SUPABASE_KEY = "sb_publishable_ZaTtR5MVddWMWmOmBrjyXQ_CkFJTgLI";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let editingId = null;
 let members = [];
-
+let selectedMemberId = null;
 function say(text, target="message"){
   document.getElementById(target).textContent = text;
 }
@@ -166,7 +166,7 @@ function render(){
     const date = nextBirthday(member.birth_date);
     const dateLabel = date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
     return `<div class="member">
-      <div><h3>🎂 ${escapeHTML(member.name)}</h3>
+    <div><h3 onclick="selectMember('${member.id}')" style="cursor:pointer">🎂 ${escapeHTML(member.name)}</h3>
       <div class="small">${dateLabel} · Age ${ageOf(member.birth_date)}</div></div>
       <div class="admin-actions admin-only hidden">
         <button class="secondary" onclick="editMember('${member.id}')">Edit</button>
@@ -181,10 +181,31 @@ function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function updateCountdown(){
-  if(!members.length)return;
-  const sorted = [...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
-  document.getElementById("nextCountdown").innerHTML = countdownHTML(nextBirthday(sorted[0].birth_date));
+function selectMember(id) {
+  selectedMemberId = id;
+  updateCountdown();
+}
+
+function updateCountdown() {
+  if (!members.length) return;
+
+  const sorted = [...members].sort(
+    (a,b) => nextBirthday(a.birth_date) - nextBirthday(b.birth_date)
+  );
+
+  const selected = members.find(
+    m => String(m.id) === String(selectedMemberId)
+  );
+
+  const person = selected || sorted[0];
+
+  document.getElementById("nextCountdown").innerHTML =
+    countdownHTML(nextBirthday(person.birth_date));
+
+  const nameElement = document.getElementById("nextName");
+  if (nameElement) {
+    nameElement.textContent = "🎉 Next birthday: " + person.name;
+  }
 }
 
 async function loadMembers(){
