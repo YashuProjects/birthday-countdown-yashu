@@ -1,83 +1,65 @@
+
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Birthday Countdown - YASHU</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap');
-
-* {
-  box-sizing: border-box;
-  font-family: 'Playfair Display', Georgia, serif !important;
-}
-body{margin:0;font-family:'Playfair Display',Georgia,serif;background:linear-gradient(135deg,#fff1f5,#eef4ff);color:#303044;min-height:100vh;padding:28px 16px}
-body.theme-flowers {
-  background: url("Bazaart_20261229_024036_011.jpeg") center center / cover fixed no-repeat;
-}
-
-body.theme-sun {
-  background: url("Bazaart_20261229_024146_816.jpeg") center center / cover fixed no-repeat;
-}
-
-body {
-  background-attachment: fixed;
-}
-
-.card {
-  background: rgba(255,255,255,0.88);
- backdrop-filter: blur(8px);
-}
-.container{max-width:900px;margin:auto}
-header{text-align:center;margin:20px 0 30px}
-h1{color:#8b4b83;font-size:clamp(30px,5vw,44px);margin-bottom:8px}
-.subtitle{color:#777}
-.card{background:white;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 8px 28px #8b4b8318}
-.hero{text-align:center}
-.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
-.unit{background:#fff0f6;border-radius:14px;padding:14px;min-width:75px}
-.unit strong{display:block;color:#a34f83;font-size:25px}
-.unit span{font-size:12px;color:#777}
-.member{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #eee;padding:16px 0}
-.member:last-child{border:0}
-.member h3{margin:0 0 6px}
-.small{font-size:13px;color:#777}
-button{border:0;border-radius:9px;padding:11px 16px;background:#a34f83;color:white;cursor:pointer;font-weight:bold}
-button.secondary{background:#667085}
-button.danger{background:#d9485f}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 14px;font-size:15px}
-label{font-size:14px;font-weight:bold}
-.admin-actions{display:flex;gap:7px;flex-wrap:wrap}
-.hidden{display:none}
-.status{font-size:14px;color:#a34f83;margin-top:10px}
-footer{text-align:center;color:#888;font-size:13px;margin:30px}
-@media(max-width:550px){.member{align-items:flex-start;flex-direction:column}.card{padding:18px}}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px;font-family:'Playfair Display',serif;color:#303044;background:linear-gradient(135deg,#fff1f7,#eaf1ff);min-height:100vh}
+.container{max-width:950px;margin:auto}
+header{text-align:center;padding:15px}
+h1{font-size:clamp(28px,5vw,46px);color:#984c82;margin:10px}
+button{border:0;border-radius:12px;padding:12px 18px;background:#a34f87;color:white;font-weight:bold;cursor:pointer;margin:5px}
+button.secondary{background:#6573a8}
+button.danger{background:#c64e68}
+.card{background:#ffffffed;border-radius:26px;padding:25px;margin:20px 0;box-shadow:0 8px 30px #8d71951c}
+.hero{text-align:center;position:relative;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;background:var(--hero-image,linear-gradient(135deg,#f8d9eb,#dce6ff));background-size:cover;background-position:center;opacity:.22}
+.hero>*{position:relative}
+.hero-photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid white;box-shadow:0 5px 20px #0002;display:none}
+.timer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.unit{background:#fff0f6;border-radius:18px;padding:14px;min-width:78px}
+.unit strong{display:block;font-size:27px;color:#984c82}
+.unit span{font-size:13px;color:#777}
+.member{display:flex;align-items:center;gap:15px;border-bottom:1px solid #eee;padding:15px 0;cursor:pointer}
+.member img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #b45a9a;flex-shrink:0}
+.member-info{flex:1;min-width:0}
+.member h3{margin:0 0 7px;font-size:clamp(16px,3vw,21px);overflow-wrap:anywhere}
+.small{color:#777;font-size:14px}
+.actions{display:none}
+label{display:block;margin:12px 0 5px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font:inherit}
+.hidden{display:none!important}
+.status{color:#a34f87;font-weight:bold}
+footer{text-align:center;color:#888;padding:20px}
+@media(max-width:480px){.card{padding:18px}.member img{width:62px;height:62px}.unit{min-width:65px;padding:10px}.unit strong{font-size:22px}}
 </style>
 </head>
 <body>
 <div class="container">
 <header>
 <h1>🎂 Birthday Countdown</h1>
-<div class="subtitle">✨ Special moments deserve a countdown ✨</div>
+<p>✨ Special moments deserve a countdown ✨</p>
+<button onclick="setTheme('flowers')">🌸 Flowers Theme</button>
+<button onclick="setTheme('sun')">☀️ Sun Theme</button>
 </header>
-<div style="text-align:center;margin:15px 0">
-  <button onclick="changeTheme('flowers')">🌸 Flowers Theme</button>
-  <button onclick="changeTheme('sun')">☀️ Sun Theme</button>
-</div>
+
 <section class="card hero">
+<img id="heroPhoto" class="hero-photo" alt="Next birthday member">
 <h2>🎉 Welcome to YASHU Birthday World</h2>
 <p>Every birthday is a beautiful new beginning.</p>
-<div id="nextCountdown" class="countdown">
-<div class="unit"><strong>--</strong><span>Days</span></div>
-</div>
-<p id="nextName" class="small">Birthday moments are waiting!</p>
+<div id="timer" class="timer">Birthday moments are waiting!</div>
+<h3 id="nextName">🎊 Birthday wishes are waiting!</h3>
 </section>
 
 <section class="card">
 <h2>🎈 All Birthdays</h2>
 <div id="members">Loading birthdays...</div>
-<p id="message" class="status"></p>
+<p id="publicMessage" class="small"></p>
 </section>
 
 <section class="card">
@@ -88,216 +70,222 @@ footer{text-align:center;color:#888;font-size:13px;margin:30px}
 <label>Password</label>
 <input id="password" type="password" placeholder="Admin password">
 <button onclick="login()">Login</button>
-<p class="small">Only the administrator can manage birthdays.</p>
+<p id="loginMessage" class="status"></p>
 </div>
 
 <div id="adminArea" class="hidden">
 <h2>⚙️ Admin Dashboard</h2>
 <p id="adminEmail" class="small"></p>
 <label>Member Name</label>
-<input id="memberName" placeholder="Enter name">
+<input id="memberName" placeholder="Enter member name">
 <label>Birthday</label>
 <input id="birthDate" type="date">
-<button onclick="saveMember()" id="saveButton">Add Birthday</button>
+<label>Member Photo</label>
+<input id="memberPhoto" type="file" accept="image/*">
+<button id="saveButton" onclick="saveMember()">Add Birthday</button>
 <button class="secondary" onclick="clearForm()">Clear</button>
 <button class="danger" onclick="logout()">Logout</button>
 <p id="adminMessage" class="status"></p>
 </div>
 </section>
-
 <footer>Made with ❤️ by YASHU</footer>
 </div>
 
 <script>
 const SUPABASE_URL = "https://ydqrdajlwiwgisitzwda.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZaTtR5MVddWMWmOmBrjyXQ_CkFJTgLI";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let editingId = null;
-let members = [];
-let selectedMemberId = null;
-function say(text, target="message"){
-  document.getElementById(target).textContent = text;
+const ADMIN_EMAIL = "yashudholetar@gmail.com";
+let members=[];
+let editingId=null;
+let selectedPhoto=null;
+let countdownInterval=null;
+
+function setTheme(theme){
+ document.body.style.background=theme==="sun"
+ ? "linear-gradient(135deg,#fff2c9,#ffe0c9)"
+ : "linear-gradient(135deg,#fff1f7,#eaf1ff)";
 }
 
-function nextBirthday(dateText){
-  const [y,m,d] = dateText.split("-").map(Number);
-  const now = new Date();
-  let next = new Date(now.getFullYear(),m-1,d,0,0,0);
-  if(next < now) next = new Date(now.getFullYear()+1,m-1,d,0,0,0);
-  return next;
+function nextBirthday(dateString){
+ const d=new Date(dateString+"T00:00:00");
+ const now=new Date();
+ let next=new Date(now.getFullYear(),d.getMonth(),d.getDate());
+ next.setHours(0,0,0,0);
+ if(next<now)next.setFullYear(next.getFullYear()+1);
+ return next;
 }
 
-function ageOf(dateText){
-  const [y,m,d] = dateText.split("-").map(Number);
-  const now = new Date();
-  let age = now.getFullYear()-y;
-  if(new Date(now.getFullYear(),m-1,d) > now) age--;
-  return age;
-}
-
-function countdownHTML(target){
-  const diff = Math.max(0,target-new Date());
-  const days = Math.floor(diff/86400000);
-  const hours = Math.floor(diff/3600000)%24;
-  const minutes = Math.floor(diff/60000)%60;
-  const seconds = Math.floor(diff/1000)%60;
-  return `<div class="unit"><strong>${days}</strong><span>Days</span></div>
-  <div class="unit"><strong>${hours}</strong><span>Hours</span></div>
-  <div class="unit"><strong>${minutes}</strong><span>Minutes</span></div>
-  <div class="unit"><strong>${seconds}</strong><span>Seconds</span></div>`;
-}
-
-function render(){
-  const area = document.getElementById("members");
-  if(!members.length){
-    area.textContent = "No birthdays added yet.";
-    document.getElementById("nextCountdown").innerHTML = "";
-    document.getElementById("nextName").textContent = "Add the first birthday from Admin Login.";
-    return;
-  }
-
-  const sorted = [...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
-  const next = sorted[0];
-  document.getElementById("nextName").textContent = "🎉 Next birthday: "+next.name;
-  updateCountdown();
-
-  area.innerHTML = sorted.map(member=>{
-    const date = nextBirthday(member.birth_date);
-    const dateLabel = date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
-    return `<div class="member">
-    <div><h3 onclick="selectMember('${member.id}')" style="cursor:pointer">🎂 ${escapeHTML(member.name)}</h3>
-      <div class="small">${dateLabel} · Age ${ageOf(member.birth_date)}</div></div>
-      <div class="admin-actions admin-only hidden">
-        <button class="secondary" onclick="editMember('${member.id}')">Edit</button>
-        <button class="danger" onclick="deleteMember('${member.id}')">Delete</button>
-      </div>
-    </div>`;
-  }).join("");
-  showAdminButtons();
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function selectMember(id) {
-  selectedMemberId = id;
-  updateCountdown();
-}
-
-function updateCountdown() {
-  if (!members.length) return;
-
-  const sorted = [...members].sort(
-    (a,b) => nextBirthday(a.birth_date) - nextBirthday(b.birth_date)
-  );
-
-  const selected = members.find(
-    m => String(m.id) === String(selectedMemberId)
-  );
-
-  const person = selected || sorted[0];
-
-  document.getElementById("nextCountdown").innerHTML =
-    countdownHTML(nextBirthday(person.birth_date));
-
-  const nameElement = document.getElementById("nextName");
-  if (nameElement) {
-    nameElement.textContent = "🎉 Next birthday: " + person.name;
-  }
+function ageNow(dateString){
+ const d=new Date(dateString+"T00:00:00");
+ const now=new Date();
+ let age=now.getFullYear()-d.getFullYear();
+ if(now.getMonth()<d.getMonth()||
+ (now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;
+ return age;
 }
 
 async function loadMembers(){
-  const {data,error} = await db.from("birthday_members").select("*");
-  if(error){say("Could not load birthdays. Check database permissions.");return;}
-  members = data || [];
-  render();
+ const {data,error}=await db.from("birthday_members")
+ .select("*");
+ if(error){
+  document.getElementById("members").textContent="Could not load birthdays. Please check database access.";
+  console.error(error);
+  return;
+ }
+ members=data||[];
+ render();
+}
+
+function render(){
+ const area=document.getElementById("members");
+ if(!members.length){
+  area.textContent="No birthdays added yet.";
+  document.getElementById("timer").textContent="Birthday moments are waiting!";
+  document.getElementById("nextName").textContent="Add the first birthday from Admin Login.";
+  return;
+ }
+ const sorted=[...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
+ const next=sorted[0];
+ document.getElementById("nextName").textContent="🎉 Next birthday: "+next.name;
+ const hero=document.getElementById("heroPhoto");
+ if(next.photo_url){hero.src=next.photo_url;hero.style.display="block";}
+ else{hero.removeAttribute("src");hero.style.display="none";}
+ area.innerHTML=sorted.map(m=>{
+  const date=nextBirthday(m.birth_date);
+  const label=new Date(m.birth_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long"});
+  const photo=m.photo_url||"";
+  return `<div class="member">
+   <img src="${escapeHTML(photo)}" alt="" onerror="this.style.visibility='hidden'">
+   <div class="member-info">
+    <h3>🎂 ${escapeHTML(m.name)}</h3>
+    <div class="small">${label} · Age ${ageNow(m.birth_date)}</div>
+   </div>
+   <div class="actions">
+    <button class="secondary" onclick="editMember('${m.id}')">Edit</button>
+    <button class="danger" onclick="deleteMember('${m.id}')">Delete</button>
+   </div>
+  </div>`;
+ }).join("");
+ showAdminButtons();
+ updateCountdown();
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function updateCountdown(){
+ if(!members.length)return;
+ const sorted=[...members].sort((a,b)=>nextBirthday(a.birth_date)-nextBirthday(b.birth_date));
+ const diff=nextBirthday(sorted[0].birth_date)-new Date();
+ const days=Math.floor(diff/86400000);
+ const hours=Math.floor(diff/3600000)%24;
+ const minutes=Math.floor(diff/60000)%60;
+ const seconds=Math.floor(diff/1000)%60;
+ document.getElementById("timer").innerHTML=
+ `<div class="unit"><strong>${days}</strong><span>Days</span></div>
+ <div class="unit"><strong>${hours}</strong><span>Hours</span></div>
+ <div class="unit"><strong>${minutes}</strong><span>Minutes</span></div>
+ <div class="unit"><strong>${seconds}</strong><span>Seconds</span></div>`;
 }
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-  if(error){say("Login failed: "+error.message,"message");return;}
-  await checkSession();
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ if(email!==ADMIN_EMAIL){document.getElementById("loginMessage").textContent="This email is not the admin email.";return;}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){document.getElementById("loginMessage").textContent=error.message;return;}
+ showAdmin(true);
 }
 
-async function checkSession(){
-  const {data} = await db.auth.getSession();
-  const user = data.session?.user;
-  const isAdmin = user && user.email?.toLowerCase() === "yashudholetar@gmail.com";
-  document.getElementById("loginArea").classList.toggle("hidden",!!isAdmin);
-  document.getElementById("adminArea").classList.toggle("hidden",!isAdmin);
-  document.getElementById("adminEmail").textContent = isAdmin ? "Logged in as "+user.email : "";
-  showAdminButtons();
+function showAdmin(loggedIn){
+ document.getElementById("loginArea").classList.toggle("hidden",loggedIn);
+ document.getElementById("adminArea").classList.toggle("hidden",!loggedIn);
+ document.getElementById("adminEmail").textContent=ADMIN_EMAIL;
+ showAdminButtons();
 }
 
 function showAdminButtons(){
-  db.auth.getSession().then(({data})=>{
-    const isAdmin = data.session?.user?.email?.toLowerCase()==="yashudholetar@gmail.com";
-    document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin));
-  });
-}
-
-async function logout(){
-  await db.auth.signOut();
-  clearForm();
-  await checkSession();
+ const {data}=db.auth.getSession();
+ db.auth.getSession().then(({data})=>{
+  const logged=!!data.session&&data.session.user.email.toLowerCase()===ADMIN_EMAIL;
+  document.querySelectorAll(".actions").forEach(el=>el.style.display=logged?"block":"none");
+ });
 }
 
 async function saveMember(){
-  const name = document.getElementById("memberName").value.trim();
-  const birth_date = document.getElementById("birthDate").value;
-  if(!name || !birth_date){say("Please enter name and birthday.","adminMessage");return;}
-
-  let result;
-  if(editingId){
-    result = await db.from("birthday_members").update({name,birth_date}).eq("id",editingId);
-  }else{
-    result = await db.from("birthday_members").insert({name,birth_date});
-  }
-  if(result.error){say("Save failed: "+result.error.message,"adminMessage");return;}
-  say("Birthday saved successfully!","adminMessage");
-  clearForm();
-  await loadMembers();
+ const name=document.getElementById("memberName").value.trim();
+ const birth_date=document.getElementById("birthDate").value;
+ const msg=document.getElementById("adminMessage");
+ if(!name||!birth_date){msg.textContent="Please enter name and birthday.";return;}
+ let photo_url=null;
+ const file=document.getElementById("memberPhoto").files[0];
+ if(file){
+  if(!file.type.startsWith("image/")){msg.textContent="Please select an image.";return;}
+  const safeName=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:uploadError}=await db.storage.from("member-photos").upload(safeName,file,{upsert:true});
+  if(uploadError){msg.textContent="Photo upload failed: "+uploadError.message;return;}
+  const {data:urlData}=db.storage.from("member-photos").getPublicUrl(safeName);
+  photo_url=urlData.publicUrl;
+ }
+ const record={name,birth_date};
+ if(photo_url)record.photo_url=photo_url;
+ let result;
+ if(editingId){
+  result=await db.from("birthday_members").update(record).eq("id",editingId);
+ }else{
+  result=await db.from("birthday_members").insert(record);
+ }
+ if(result.error){msg.textContent=result.error.message;return;}
+ msg.textContent="Birthday saved successfully!";
+ clearForm();
+ await loadMembers();
 }
 
 function editMember(id){
-  const member = members.find(x=>x.id===id);
-  if(!member)return;
-  editingId = id;
-  document.getElementById("memberName").value = member.name;
-  document.getElementById("birthDate").value = member.birth_date;
-  document.getElementById("saveButton").textContent = "Update Birthday";
-  document.getElementById("adminMessage").textContent = "Editing "+member.name;
-  document.getElementById("adminArea").scrollIntoView({behavior:"smooth"});
+ const m=members.find(x=>String(x.id)===String(id));
+ if(!m)return;
+ editingId=id;
+ document.getElementById("memberName").value=m.name;
+ document.getElementById("birthDate").value=m.birth_date;
+ document.getElementById("saveButton").textContent="Update Birthday";
+ document.getElementById("adminMessage").textContent="Select a new photo only if you want to replace it.";
+ document.getElementById("adminArea").scrollIntoView({behavior:"smooth"});
 }
 
 async function deleteMember(id){
-  const member = members.find(x=>x.id===id);
-  if(!member || !confirm("Delete birthday for "+member.name+"?"))return;
-  const {error} = await db.from("birthday_members").delete().eq("id",id);
-  if(error){say("Delete failed: "+error.message,"adminMessage");return;}
-  say("Birthday deleted.","adminMessage");
-  await loadMembers();
+ if(!confirm("Delete this birthday?"))return;
+ const {error}=await db.from("birthday_members").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadMembers();
 }
 
 function clearForm(){
-  editingId = null;
-  document.getElementById("memberName").value = "";
-  document.getElementById("birthDate").value = "";
-  document.getElementById("saveButton").textContent = "Add Birthday";
+ editingId=null;
+ document.getElementById("memberName").value="";
+ document.getElementById("birthDate").value="";
+ document.getElementById("memberPhoto").value="";
+ document.getElementById("saveButton").textContent="Add Birthday";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ showAdmin(false);
+ document.getElementById("password").value="";
+}
+
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ const logged=!!data.session&&data.session.user.email.toLowerCase()===ADMIN_EMAIL;
+ showAdmin(logged);
 }
 
 db.auth.onAuthStateChange(()=>checkSession());
 loadMembers();
 checkSession();
 setInterval(updateCountdown,1000);
-function changeTheme(theme) {
-  document.body.classList.remove('theme-flowers', 'theme-sun');
-  document.body.classList.add('theme-' + theme);
-}
 </script>
 </body>
 </html>
